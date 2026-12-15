@@ -26,6 +26,29 @@ jobs:
       # Genera solo los archivos de plataforma web que falten (no pisa lib/ ni pubspec.yaml)
       - run: flutter create --platforms=web --project-name finanzas .
       - run: rm -f test/widget_test.dart
+      # Pinta la franja de la barra de estado del iPhone con el color de la app
+      - name: Ajustar index.html para iOS
+        run: |
+          python3 - <<'PY'
+          import re
+          p = 'web/index.html'
+          s = open(p, encoding='utf-8').read()
+          s = re.sub(r'<meta name="viewport"[^>]*>', '', s)
+          extra = (
+              '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+              '<meta name="theme-color" content="#120B1F">'
+              '<style>html{color-scheme:dark}html,body{margin:0;background:#120B1F}</style>'
+          )
+          s = re.sub(r'<meta name="apple-mobile-web-app-status-bar-style"[^>]*>', '', s)
+          extra += '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
+          s = s.replace('</head>', extra + '</head>', 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          m = 'web/manifest.json'
+          t = open(m, encoding='utf-8').read()
+          t = re.sub(r'("background_color"\s*:\s*)"[^"]*"', r'\1"#120B1F"', t)
+          t = re.sub(r'("theme_color"\s*:\s*)"[^"]*"', r'\1"#120B1F"', t)
+          open(m, 'w', encoding='utf-8').write(t)
+          PY
       - run: flutter pub get
       - run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
       - uses: actions/upload-pages-artifact@v3

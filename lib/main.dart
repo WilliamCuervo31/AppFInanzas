@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -48,6 +49,20 @@ class FinanzasApp extends StatelessWidget {
       theme: theme,
       darkTheme: theme,
       themeMode: ThemeMode.dark,
+      builder: (context, child) {
+        // En iPhone (PWA) la app se dibuja bajo la barra de la hora: reservamos ese espacio.
+        final mq = MediaQuery.of(context);
+        if (kIsWeb && defaultTargetPlatform == TargetPlatform.iOS && mq.padding.top < 1) {
+          return MediaQuery(
+            data: mq.copyWith(
+              padding: mq.padding.copyWith(top: 54),
+              viewPadding: mq.viewPadding.copyWith(top: 54),
+            ),
+            child: child!,
+          );
+        }
+        return child!;
+      },
       home: const Shell(),
     );
   }
