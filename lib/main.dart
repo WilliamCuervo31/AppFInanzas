@@ -17,21 +17,37 @@ Future<void> main() async {
   runApp(ChangeNotifierProvider.value(value: state, child: const FinanzasApp()));
 }
 
+// Estos colores deben coincidir con los de .github/workflows/deploy.yml (franja de la barra de estado).
+const _bg = Color(0xFF120B1F);
+const _navBg = Color(0xFF1A1029);
+
 class FinanzasApp extends StatelessWidget {
   const FinanzasApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF1B7F5C);
+    final scheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF7C3AED),
+      brightness: Brightness.dark,
+    ).copyWith(surface: _bg);
+    final theme = ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: _bg,
+      appBarTheme: const AppBarTheme(
+          backgroundColor: _bg, surfaceTintColor: Colors.transparent, scrolledUnderElevation: 0),
+      navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: _navBg, indicatorColor: scheme.primaryContainer),
+    );
     return MaterialApp(
       title: 'Finanzas',
       debugShowCheckedModeBanner: false,
       locale: const Locale('es', 'CO'),
       supportedLocales: const [Locale('es', 'CO'), Locale('es')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(colorSchemeSeed: seed, useMaterial3: true),
-      darkTheme: ThemeData(colorSchemeSeed: seed, useMaterial3: true, brightness: Brightness.dark),
-      themeMode: ThemeMode.system,
+      theme: theme,
+      darkTheme: theme,
+      themeMode: ThemeMode.dark,
       home: const Shell(),
     );
   }

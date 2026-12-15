@@ -5,10 +5,10 @@ import '../data/app_state.dart';
 import '../data/models.dart';
 import '../data/utils.dart';
 
-const kIncome = Color(0xFF2E9E6B);
-const kExpense = Color(0xFFE5534B);
-const kSaving = Color(0xFF3B82F6);
-const kDebt = Color(0xFFF59E0B);
+const kIncome = Color(0xFF4ADE80);
+const kExpense = Color(0xFFF87171);
+const kSaving = Color(0xFFA78BFA);
+const kDebt = Color(0xFFFBBF24);
 
 Color typeColor(TxType t) => switch (t) {
       TxType.income => kIncome,
