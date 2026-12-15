@@ -19,7 +19,7 @@ const _storeKey = 'finanzas_data_v1';
 class AppState extends ChangeNotifier {
   late final SharedPreferences _prefs;
   int _nextId = 1;
-  List<Category> categories = [];
+  List<Categoria> categories = [];
   List<Goal> goals = [];
   List<Txn> txns = []; // ordenados por fecha desc
   final Map<String, String> _settings = {};
@@ -30,7 +30,7 @@ class AppState extends ChangeNotifier {
     final raw = _prefs.getString(_storeKey);
     if (raw == null) {
       categories = [
-        for (final c in _defaultCategories) Category(id: _nextId++, name: c.$1, color: c.$2)
+        for (final c in _defaultCategories) Categoria(id: _nextId++, name: c.$1, color: c.$2)
       ];
       await _save();
     } else {
@@ -62,7 +62,7 @@ class AppState extends ChangeNotifier {
 
   void _load(Map<String, dynamic> j) {
     final cats = (j['categories'] as List)
-        .map((m) => Category.fromMap(Map<String, Object?>.from(m as Map)))
+        .map((m) => Categoria.fromMap(Map<String, Object?>.from(m as Map)))
         .toList();
     final gs = (j['goals'] as List)
         .map((m) => Goal.fromMap(Map<String, Object?>.from(m as Map)))
@@ -133,7 +133,7 @@ class AppState extends ChangeNotifier {
   int savedForGoal(int id) => txns
       .where((t) => t.type == TxType.saving && t.goalId == id)
       .fold(0, (a, t) => a + t.amount);
-  Category? cat(int? id) {
+  Categoria? cat(int? id) {
     for (final c in categories) {
       if (c.id == id) return c;
     }
@@ -180,7 +180,7 @@ class AppState extends ChangeNotifier {
   // ---- Categorías ----
   Future<void> addCategory(String name) async {
     final color = kPalette[categories.length % kPalette.length];
-    categories = [...categories, Category(id: _nextId++, name: name, color: color)];
+    categories = [...categories, Categoria(id: _nextId++, name: name, color: color)];
     await _save();
     notifyListeners();
   }

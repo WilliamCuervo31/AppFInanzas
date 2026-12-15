@@ -9,13 +9,13 @@ extension TxTypeX on TxType {
       };
 }
 
-class Category {
+class Categoria {
   final int? id;
   final String name;
   final int color;
-  const Category({this.id, required this.name, required this.color});
-  factory Category.fromMap(Map<String, Object?> m) =>
-      Category(id: m['id'] as int, name: m['name'] as String, color: m['color'] as int);
+  const Categoria({this.id, required this.name, required this.color});
+  factory Categoria.fromMap(Map<String, Object?> m) =>
+      Categoria(id: m['id'] as int, name: m['name'] as String, color: m['color'] as int);
 }
 
 class Goal {
