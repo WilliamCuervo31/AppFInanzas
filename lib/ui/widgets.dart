@@ -14,14 +14,12 @@ Color typeColor(TxType t) => switch (t) {
       TxType.income => kIncome,
       TxType.expense => kExpense,
       TxType.saving => kSaving,
-      TxType.debt => kDebt,
     };
 
 IconData typeIcon(TxType t) => switch (t) {
       TxType.income => Icons.south_west,
       TxType.expense => Icons.north_east,
       TxType.saving => Icons.savings_outlined,
-      TxType.debt => Icons.credit_card,
     };
 
 Future<int?> askAmount(BuildContext context, String title,
@@ -47,18 +45,53 @@ Future<int?> askAmount(BuildContext context, String title,
   );
 }
 
-Future<bool> confirm(BuildContext context, String msg) async {
+Future<bool> confirm(BuildContext context, String msg, {String action = 'Eliminar'}) async {
   final r = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       content: Text(msg),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(action)),
       ],
     ),
   );
   return r ?? false;
+}
+
+Future<({String name, int amount})?> askNameAmount(
+  BuildContext context,
+  String title, {
+  String name = '',
+  int amount = 0,
+  String nameLabel = 'Nombre',
+  String amountLabel = 'Valor',
+}) async {
+  final n = TextEditingController(text: name);
+  final a = TextEditingController(text: amount > 0 ? '$amount' : '');
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(
+            controller: n,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: nameLabel)),
+        TextField(
+            controller: a,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(prefixText: r'$ ', labelText: amountLabel)),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Guardar')),
+      ],
+    ),
+  );
+  if (ok != true || n.text.trim().isEmpty) return null;
+  return (name: n.text.trim(), amount: parseAmount(a.text));
 }
 
 class MonthBar extends StatelessWidget {

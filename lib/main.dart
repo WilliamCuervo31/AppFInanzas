@@ -8,7 +8,7 @@ import 'ui/goals_page.dart';
 import 'ui/home_page.dart';
 import 'ui/movements_page.dart';
 import 'ui/reports_page.dart';
-import 'ui/simulator_page.dart';
+import 'ui/budget_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -80,7 +80,7 @@ class _ShellState extends State<Shell> {
     HomePage(),
     MovementsPage(),
     GoalsPage(),
-    SimulatorPage(),
+    BudgetPage(),
     ReportsPage(),
   ];
 
@@ -94,8 +94,8 @@ class _ShellState extends State<Shell> {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Inicio'),
           NavigationDestination(icon: Icon(Icons.swap_vert), label: 'Movimientos'),
-          NavigationDestination(icon: Icon(Icons.savings_outlined), selectedIcon: Icon(Icons.savings), label: 'Metas'),
-          NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Simulador'),
+          NavigationDestination(icon: Icon(Icons.savings_outlined), selectedIcon: Icon(Icons.savings), label: 'Ahorros'),
+          NavigationDestination(icon: Icon(Icons.checklist), label: 'Presupuesto'),
           NavigationDestination(icon: Icon(Icons.insert_chart_outlined), selectedIcon: Icon(Icons.insert_chart), label: 'Reportes'),
         ],
       ),

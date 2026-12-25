@@ -59,7 +59,6 @@ class HomePage extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       }
     }
-    c.dispose();
   }
 
   @override
@@ -81,6 +80,9 @@ class HomePage extends StatelessWidget {
     final debtRatio = t.income > 0 ? t.debt / t.income : 0.0;
     final delta = prev.expense > 0 ? (t.expense - prev.expense) / prev.expense : null;
     final cats = ranked(expenseByCategory(ts)).take(4).toList();
+    final rows = s.budgetRows(p);
+    final bPlanned = rows.fold<int>(0, (a, r) => a + r.planned);
+    final bSpent = rows.fold<int>(0, (a, r) => a + r.spent);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Inicio'), actions: [
@@ -124,7 +126,7 @@ class HomePage extends StatelessWidget {
                             color: t.balance < 0 ? kExpense : null)),
                   ),
                   const SizedBox(height: 8),
-                  Text('Balance acumulado: ${cop(all.balance)}   ·   Total ahorrado: ${cop(all.saving)}',
+                  Text('Balance acumulado: ${cop(all.balance)}   ·   Total ahorrado: ${cop(all.savedTotal)}',
                       style: theme.textTheme.bodySmall),
                 ],
               ),
@@ -136,7 +138,7 @@ class HomePage extends StatelessWidget {
           ]),
           Row(children: [
             Expanded(child: StatCard(label: 'Ahorro', value: t.saving, color: kSaving, icon: typeIcon(TxType.saving))),
-            Expanded(child: StatCard(label: 'Deudas', value: t.debt, color: kDebt, icon: typeIcon(TxType.debt))),
+            Expanded(child: StatCard(label: 'Pago de deudas', value: t.debt, color: kDebt, icon: Icons.credit_card)),
           ]),
           SectionCard(
             title: 'Meta de ahorro del mes',
@@ -156,13 +158,28 @@ class HomePage extends StatelessWidget {
                   ),
           ),
           SectionCard(
+            title: 'Presupuesto del mes',
+            child: rows.isEmpty
+                ? const Text('Crea tu presupuesto en la pestaña Presupuesto.')
+                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    LinearProgressIndicator(
+                        value: bPlanned > 0 ? (bSpent / bPlanned).clamp(0.0, 1.0).toDouble() : 0,
+                        minHeight: 10,
+                        borderRadius: BorderRadius.circular(6),
+                        color: bSpent > bPlanned ? kExpense : kSaving),
+                    const SizedBox(height: 8),
+                    Text('${cop(bSpent)} de ${cop(bPlanned)}  ·  ${rows.where((r) => r.done).length} de ${rows.length} listos'),
+                  ]),
+          ),
+          SectionCard(
             title: 'Métricas',
             child: Column(children: [
               MetricRow('Gasto promedio diario', cop(dailyAvg)),
               if (isCurrent)
                 MetricRow('Gasto proyectado al cierre del mes', cop(projected)),
               MetricRow('Tasa de ahorro (ahorro / ingresos)', pct(savingRate)),
-              MetricRow('Deuda / ingresos', pct(debtRatio),
+              if (s.debts.isNotEmpty) MetricRow('Deuda pendiente total', cop(s.totalDebtRemaining)),
+              MetricRow('Pago de deudas / ingresos', pct(debtRatio),
                   color: debtRatio > 0.3 ? kExpense : null),
               MetricRow(
                 'Gasto vs mes anterior',

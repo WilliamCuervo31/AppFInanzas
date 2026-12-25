@@ -2,10 +2,13 @@ import 'dart:math';
 import 'models.dart';
 import 'utils.dart';
 
+/// Gasto por categoría. Los pagos de deuda se agrupan bajo la clave -1.
 Map<int?, int> expenseByCategory(Iterable<Txn> ts) {
   final m = <int?, int>{};
   for (final t in ts) {
-    if (t.type == TxType.expense) m[t.categoryId] = (m[t.categoryId] ?? 0) + t.amount;
+    if (t.type != TxType.expense) continue;
+    final int? key = t.debtId != null ? -1 : t.categoryId;
+    m[key] = (m[key] ?? 0) + t.amount;
   }
   return m;
 }
